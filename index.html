@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Cubicación y Moldajes</title>
+  <meta name="description" content="Cubica hormigón, calcula moldaje y presupuesta tu obra. Exporta a PDF y Excel.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f2b705'/><path d='M7 23h18M9 23V12h14v11M13 12V8h6v4' stroke='%231c2229' stroke-width='2.5' fill='none'/></svg>">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera__fila">
+      <div class="marca">
+        <span class="marca__icono" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M5 25h22M8 25V12h16v13M13 12V7h6v5" /></svg>
+        </span>
+        <div>
+          <h1>Calculadora de Cubicación</h1>
+          <p>Hormigón, moldaje y presupuesto de obra</p>
+        </div>
+      </div>
+      <nav class="acciones-cabecera">
+        <button type="button" class="btn btn--fantasma" id="btn-ejemplo">Cargar ejemplo</button>
+        <button type="button" class="btn btn--fantasma" id="btn-limpiar">Nueva obra</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor rejilla">
+    <!-- Datos de la obra -->
+    <section class="tarjeta" aria-labelledby="t-obra">
+      <h2 id="t-obra"><span class="paso">1</span> Datos de la obra</h2>
+      <form id="form-obra" class="campos" autocomplete="off">
+        <label class="campo campo--ancho"><span class="campo__titulo">Nombre de la obra</span>
+          <input id="obra-nombre" type="text" placeholder="Ej: Edificio Los Aromos" maxlength="120">
+        </label>
+        <label class="campo campo--ancho"><span class="campo__titulo">Dirección</span>
+          <input id="obra-direccion" type="text" placeholder="Ej: Temuco, Araucanía" maxlength="150">
+        </label>
+        <label class="campo"><span class="campo__titulo">Precio hormigón <small>CLP/m³</small></span>
+          <input id="obra-precio-h" type="number" min="0" step="1000" inputmode="numeric" placeholder="115000">
+        </label>
+        <label class="campo"><span class="campo__titulo">Precio moldaje <small>CLP/m²</small></span>
+          <input id="obra-precio-m" type="number" min="0" step="500" inputmode="numeric" placeholder="12000">
+        </label>
+        <label class="campo"><span class="campo__titulo">Desperdicio hormigón <small>%</small></span>
+          <input id="obra-desperdicio" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="5">
+        </label>
+      </form>
+    </section>
+
+    <!-- Agregar elemento -->
+    <section class="tarjeta" aria-labelledby="t-elemento">
+      <h2 id="t-elemento"><span class="paso">2</span> <span id="titulo-form">Agregar elemento</span></h2>
+      <form id="form-elemento" class="campos" autocomplete="off" novalidate>
+        <fieldset class="tipos campo--ancho">
+          <legend>Tipo de elemento</legend>
+          <div class="tipos__opciones" id="tipos"></div>
+        </fieldset>
+        <label class="campo"><span class="campo__titulo">Código</span>
+          <input id="el-codigo" type="text" placeholder="Ej: M-1 eje A" maxlength="40" required>
+        </label>
+        <label class="campo"><span class="campo__titulo">Piso / sector</span>
+          <input id="el-piso" type="text" placeholder="Ej: Piso 1" maxlength="30">
+        </label>
+        <label class="campo"><span class="campo__titulo"><span id="lbl-largo">Largo</span> <small>m</small></span>
+          <input id="el-largo" type="number" min="0.001" step="0.01" inputmode="decimal" required>
+        </label>
+        <label class="campo"><span class="campo__titulo"><span id="lbl-ancho">Ancho</span> <small>m</small></span>
+          <input id="el-ancho" type="number" min="0.001" step="0.01" inputmode="decimal" required>
+        </label>
+        <label class="campo"><span class="campo__titulo"><span id="lbl-alto">Alto</span> <small>m</small></span>
+          <input id="el-alto" type="number" min="0.001" step="0.01" inputmode="decimal" required>
+        </label>
+        <label class="campo"><span class="campo__titulo">Cantidad</span>
+          <input id="el-cantidad" type="number" min="1" step="1" value="1" inputmode="numeric" required>
+        </label>
+
+        <div class="vista-previa campo--ancho" aria-live="polite">
+          <div><span>Hormigón</span><strong id="prev-vol">—</strong></div>
+          <div><span>Moldaje</span><strong id="prev-mol">—</strong></div>
+          <p id="prev-nota" class="nota"></p>
+        </div>
+
+        <p id="error-form" class="error campo--ancho" role="alert" hidden></p>
+
+        <div class="botones campo--ancho">
+          <button type="submit" class="btn btn--primario" id="btn-guardar">Agregar a la obra</button>
+          <button type="button" class="btn btn--secundario" id="btn-cancelar" hidden>Cancelar edición</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Elementos -->
+    <section class="tarjeta tarjeta--completa" aria-labelledby="t-lista">
+      <div class="tarjeta__cabeza">
+        <h2 id="t-lista"><span class="paso">3</span> Elementos de la obra <span class="contador" id="contador">0</span></h2>
+        <label class="filtro">Filtrar
+          <select id="filtro-tipo"><option value="">Todos los tipos</option></select>
+        </label>
+      </div>
+      <div class="tabla-scroll">
+        <table class="tabla" id="tabla-elementos">
+          <thead>
+            <tr>
+              <th>Código</th><th>Tipo</th><th>Piso</th><th>Medidas (m)</th>
+              <th class="num">Cant.</th><th class="num">Hormigón m³</th><th class="num">Moldaje m²</th><th><span class="sr">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="vacio" id="vacio">Aún no hay elementos. Agrega uno arriba o presiona <strong>Cargar ejemplo</strong>.</p>
+      </div>
+    </section>
+
+    <!-- Resumen -->
+    <section class="tarjeta tarjeta--completa tarjeta--resumen" aria-labelledby="t-resumen">
+      <div class="tarjeta__cabeza">
+        <h2 id="t-resumen"><span class="paso">4</span> Resumen y presupuesto</h2>
+        <div class="botones">
+          <button type="button" class="btn btn--secundario" id="btn-pdf">Exportar PDF</button>
+          <button type="button" class="btn btn--secundario" id="btn-excel">Exportar Excel</button>
+        </div>
+      </div>
+      <div class="indicadores">
+        <div class="indicador"><span>Hormigón</span><strong id="r-vol">0,000 m³</strong><small id="r-vol-desp">con desperdicio: 0,000 m³</small></div>
+        <div class="indicador"><span>Moldaje</span><strong id="r-mol">0,000 m²</strong><small>superficie a moldear</small></div>
+        <div class="indicador"><span>Costo hormigón</span><strong id="r-costo-h">$0</strong><small id="r-precio-h">—</small></div>
+        <div class="indicador"><span>Costo moldaje</span><strong id="r-costo-m">$0</strong><small id="r-precio-m">—</small></div>
+        <div class="indicador indicador--total"><span>Presupuesto total</span><strong id="r-total">$0</strong><small>hormigón + moldaje</small></div>
+      </div>
+      <div class="tabla-scroll">
+        <table class="tabla tabla--compacta" id="tabla-resumen">
+          <thead><tr><th>Tipo</th><th class="num">Unidades</th><th class="num">Hormigón m³</th><th class="num">Moldaje m²</th><th>Moldaje considerado</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota">Cálculo simplificado: no descuenta intersecciones entre elementos ni vanos. El presupuesto considera solo hormigón y moldaje (sin acero ni mano de obra).</p>
+    </section>
+  </main>
+
+  <footer class="pie contenedor">
+    <p>Hecho por <a href="https://github.com/THEAce-17">Jairo Contreras</a> · Datos guardados solo en este navegador · <a href="https://github.com/THEAce-17/calculadora-cubicacion">Código fuente</a></p>
+  </footer>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="js/calculos.js" defer></script>
+  <script src="js/exportar.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "calculadora-cubicacion",
+  "version": "1.0.0",
+  "description": "Calculadora web de cubicación de hormigón, moldaje y presupuesto de obra, con exportación a PDF y Excel.",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "author": "Jairo Contreras",
+  "license": "MIT"
+}
