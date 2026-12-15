@@ -6,7 +6,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
-**[Abrir la calculadora en línea](https://thace-17.github.io/calculadora-cubicacion/)**
+**[Abrir la calculadora en línea](https://theace-17.github.io/calculadora-cubicacion/)**
 
 Aplicación web para **cubicar el hormigón** de una obra, calcular la **superficie de moldaje** y obtener el **presupuesto**, con exportación a **PDF** y **Excel**. Funciona en el navegador, sin instalar nada y sin servidor.
 
